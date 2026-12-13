@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox prefWidth="300.0" spacing="6.0" styleClass="card" stylesheets="@styles.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.libreria.controller.LibroFormController">
+    <padding>
+        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+    </padding>
+    <children>
+        <TextField fx:id="txtCodigo" promptText="Código (ej. lib-0001)" />
+        <ComboBox fx:id="cmbTipo" maxWidth="1.7976931348623157E308" promptText="Tipo de libro" />
+        <TextField fx:id="txtTitulo" promptText="Titulo" />
+        <TextField fx:id="txtAutor" promptText="Autor" />
+        <DatePicker fx:id="dpFecha" maxWidth="1.7976931348623157E308" promptText="Fecha (dd/mm/aaaa)" />
+        <TextField fx:id="txtPrecio" promptText="Precio base" />
+        <ComboBox fx:id="cmbEditorial" maxWidth="1.7976931348623157E308" promptText="Editorial" />
+        <TextField fx:id="txtPaginas" promptText="Paginas" />
+        <CheckBox fx:id="chkTapaDura" mnemonicParsing="false" text="Tapa dura" />
+        <HBox alignment="CENTER_LEFT" spacing="6.0">
+            <children>
+                <TextField fx:id="txtEdad" prefWidth="100.0" promptText="Edad" />
+                <ComboBox fx:id="cmbFormato" maxWidth="1.7976931348623157E308" promptText="Formato" HBox.hgrow="ALWAYS" />
+            </children>
+        </HBox>
+        <HBox alignment="CENTER_RIGHT" spacing="8.0">
+            <children>
+                <Button fx:id="btnCancelar" mnemonicParsing="false" text="Cancelar" />
+                <Button fx:id="btnGuardar" mnemonicParsing="false" styleClass="btn-primary" text="Guardar" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

@@ -5,20 +5,16 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" style="-fx-background-color: #ecf0f1;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="500.0" prefWidth="800.0" styleClass="root-pane" stylesheets="@styles.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.libreria.controller.MainController">
 
     <!-- cabecera -->
     <top>
-        <HBox alignment="CENTER_LEFT" style="-fx-background-color: #2c3e50;" BorderPane.alignment="CENTER">
+        <HBox alignment="CENTER_LEFT" styleClass="header" BorderPane.alignment="CENTER">
             <padding>
                 <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
             </padding>
             <children>
-                <Label text="Gestion de Libreria" textFill="WHITE">
-                    <font>
-                        <Font name="System Bold" size="22.0" />
-                    </font>
-                </Label>
+                <Label styleClass="title" text="Gestion de Libreria" />
             </children>
         </HBox>
     </top>
@@ -30,50 +26,20 @@
                 <!-- pestana libros -->
                 <Tab text="Libros">
                     <content>
-                        <HBox spacing="12.0">
+                        <VBox spacing="8.0">
                             <padding>
                                 <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
                             </padding>
                             <children>
-
-                                <!-- formulario -->
-                                <VBox prefWidth="260.0" spacing="6.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #bdc3c7; -fx-border-radius: 10;">
+                                <VBox spacing="8.0" styleClass="card" VBox.vgrow="ALWAYS">
                                     <padding>
                                         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                                     </padding>
                                     <children>
-                                        <ComboBox fx:id="cmbTipo" maxWidth="1.7976931348623157E308" promptText="Tipo de libro" />
-                                        <TextField fx:id="txtTitulo" promptText="Titulo" />
-                                        <TextField fx:id="txtAutor" promptText="Autor" />
-                                        <DatePicker fx:id="dpFecha" maxWidth="1.7976931348623157E308" promptText="Fecha (dd/mm/aaaa)" />
-                                        <TextField fx:id="txtPrecio" promptText="Precio base" />
-                                        <ComboBox fx:id="cmbEditorial" maxWidth="1.7976931348623157E308" promptText="Editorial" />
-
-                                        <!-- novela -->
-                                        <TextField fx:id="txtPaginas" promptText="Paginas" />
-                                        <CheckBox fx:id="chkTapaDura" mnemonicParsing="false" text="Tapa dura" />
-
-                                        <!-- infantil -->
-                                        <HBox alignment="CENTER_LEFT" spacing="6.0">
-                                            <children>
-                                                <TextField fx:id="txtEdad" prefWidth="100.0" promptText="Edad" />
-                                                <ComboBox fx:id="cmbFormato" maxWidth="1.7976931348623157E308" promptText="Formato" HBox.hgrow="ALWAYS" />
-                                            </children>
-                                        </HBox>
-
-                                        <Button fx:id="btnAgregar" maxWidth="1.7976931348623157E308" mnemonicParsing="false" style="-fx-background-color: #2980b9; -fx-text-fill: white; -fx-background-radius: 8;" text="Agregar libro" />
-                                    </children>
-                                </VBox>
-
-                                <!-- tabla de libros -->
-                                <VBox spacing="8.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #bdc3c7; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
-                                    <padding>
-                                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                                    </padding>
-                                    <children>
+                                        <TextField fx:id="txtBuscar" promptText="Buscar por codigo, titulo o autor" />
                                         <TableView fx:id="tblLibros" VBox.vgrow="ALWAYS">
                                             <columns>
-                                                <TableColumn fx:id="colId" text="ID" />
+                                                <TableColumn fx:id="colCodigo" text="Código" />
                                                 <TableColumn fx:id="colTitulo" text="Titulo" />
                                                 <TableColumn fx:id="colAutor" text="Autor" />
                                                 <TableColumn fx:id="colTipo" text="Tipo" />
@@ -85,16 +51,18 @@
                                                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                                             </columnResizePolicy>
                                         </TableView>
-                                        <HBox alignment="CENTER_RIGHT">
+                                        <HBox alignment="CENTER_RIGHT" spacing="8.0">
                                             <children>
-                                                <Button fx:id="btnAvanzar" mnemonicParsing="false" style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-background-radius: 8;" text="Avanzar estado" />
+                                                <Button fx:id="btnAgregar" mnemonicParsing="false" styleClass="btn-primary" text="Agregar" />
+                                                <Button fx:id="btnEditar" mnemonicParsing="false" styleClass="btn-primary" text="Editar" />
+                                                <Button fx:id="btnEliminar" mnemonicParsing="false" styleClass="btn-danger" text="Eliminar" />
+                                                <Button fx:id="btnAvanzar" mnemonicParsing="false" styleClass="btn-success" text="Avanzar estado" />
                                             </children>
                                         </HBox>
                                     </children>
                                 </VBox>
-
                             </children>
-                        </HBox>
+                        </VBox>
                     </content>
                 </Tab>
 
@@ -107,7 +75,7 @@
                             </padding>
                             <children>
 
-                                <VBox prefWidth="260.0" spacing="6.0" style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #bdc3c7; -fx-border-radius: 10;">
+                                <VBox prefWidth="260.0" spacing="6.0" styleClass="card">
                                     <padding>
                                         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                                     </padding>
@@ -115,11 +83,11 @@
                                         <TextField fx:id="txtEdNombre" promptText="Nombre" />
                                         <TextField fx:id="txtEdPais" promptText="Pais" />
                                         <TextField fx:id="txtEdTelefono" promptText="Telefono de contacto" />
-                                        <Button fx:id="btnCrearEditorial" maxWidth="1.7976931348623157E308" mnemonicParsing="false" style="-fx-background-color: #2980b9; -fx-text-fill: white; -fx-background-radius: 8;" text="Crear editorial" />
+                                        <Button fx:id="btnCrearEditorial" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="btn-primary" text="Crear editorial" />
                                     </children>
                                 </VBox>
 
-                                <VBox style="-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #bdc3c7; -fx-border-radius: 10;" HBox.hgrow="ALWAYS">
+                                <VBox styleClass="card" HBox.hgrow="ALWAYS">
                                     <padding>
                                         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                                     </padding>
