@@ -1,5 +1,6 @@
 package cl.duoc.libreria.controller;
 
+import cl.duoc.libreria.model.Editorial;
 import cl.duoc.libreria.model.Libro;
 import cl.duoc.libreria.repository.LibreriaRepository;
 import javafx.beans.property.SimpleStringProperty;
@@ -7,24 +8,26 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TableRow;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
-import java.sql.SQLException;
-import java.util.Optional;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+
 import java.io.IOException;
+import java.sql.SQLException;
+import java.util.Optional;
 
 public class MainController {
     private LibreriaRepository repo;
     private ObservableList<Libro> datos = FXCollections.observableArrayList();
     private FilteredList<Libro> filtrados;
+    private ObservableList<Editorial> datosEd = FXCollections.observableArrayList();
 
     @FXML private TableView<Libro> tblLibros;
     @FXML private TableColumn<Libro, String> colCodigo;
@@ -36,6 +39,14 @@ public class MainController {
     @FXML private TableColumn<Libro, String> colEditorial;
     @FXML private TextField txtBuscar;
 
+    @FXML private TableView<Editorial> tblEditoriales;
+    @FXML private TableColumn<Editorial, String> colEdNombre;
+    @FXML private TableColumn<Editorial, String> colEdPais;
+    @FXML private TableColumn<Editorial, String> colEdTelefono;
+    @FXML private TextField txtEdNombre;
+    @FXML private TextField txtEdPais;
+    @FXML private TextField txtEdTelefono;
+
     @FXML
     public void initialize() {
         colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
@@ -45,6 +56,10 @@ public class MainController {
         colPrecio.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().calcularPrecioVenta())));
         colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado().toString()));
         colEditorial.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEditorial().getNombre()));
+
+        colEdNombre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombre()));
+        colEdPais.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPais()));
+        colEdTelefono.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getTelefono())));
 
         txtBuscar.textProperty().addListener((obs, viejo, nuevo) -> {
             if (filtrados == null) {
@@ -73,6 +88,27 @@ public class MainController {
         datos.setAll(repo.listarLibros());
         filtrados = new FilteredList<>(datos, l -> true);
         tblLibros.setItems(filtrados);
+        datosEd.setAll(repo.listarEditoriales());
+        tblEditoriales.setItems(datosEd);
+    }
+
+    @FXML
+    private void onAgregar() {
+        abrirFormulario(null);
+    }
+
+    @FXML
+    private void onEditar() {
+        Libro libro = tblLibros.getSelectionModel().getSelectedItem();
+        if (libro == null) {
+            mostrarError("Seleccione un libro de la tabla.");
+            return;
+        }
+        if (!libro.esModificable()) {
+            mostrarError("No se puede editar un libro vendido.");
+            return;
+        }
+        abrirFormulario(libro);
     }
 
     @FXML
@@ -115,33 +151,22 @@ public class MainController {
         }
     }
 
-    private void refrescar() {
-        datos.setAll(repo.listarLibros());
-        tblLibros.refresh();
-    }
-
-    private void mostrarError(String mensaje) {
-        Alert alerta = new Alert(Alert.AlertType.ERROR, mensaje);
-        alerta.setHeaderText(null);
-        alerta.showAndWait();
-    }
     @FXML
-    private void onAgregar() {
-        abrirFormulario(null);
-    }
-
-    @FXML
-    private void onEditar() {
-        Libro libro = tblLibros.getSelectionModel().getSelectedItem();
-        if (libro == null) {
-            mostrarError("Seleccione un libro de la tabla.");
-            return;
+    private void onCrearEditorial() {
+        try {
+            int telefono = Integer.parseInt(txtEdTelefono.getText().trim());
+            repo.registrarEditorial(txtEdNombre.getText(), txtEdPais.getText(), telefono);
+            datosEd.setAll(repo.listarEditoriales());
+            txtEdNombre.clear();
+            txtEdPais.clear();
+            txtEdTelefono.clear();
+        } catch (NumberFormatException e) {
+            mostrarError("El teléfono debe ser un número de 9 dígitos.");
+        } catch (IllegalArgumentException e) {
+            mostrarError(e.getMessage());
+        } catch (SQLException e) {
+            mostrarError("Error de base de datos: " + e.getMessage());
         }
-        if (!libro.esModificable()) {
-            mostrarError("No se puede editar un libro vendido.");
-            return;
-        }
-        abrirFormulario(libro);
     }
 
     private void abrirFormulario(Libro libro) {
@@ -161,5 +186,16 @@ public class MainController {
         } catch (IOException e) {
             mostrarError("No se pudo abrir el formulario: " + e.getMessage());
         }
+    }
+
+    private void refrescar() {
+        datos.setAll(repo.listarLibros());
+        tblLibros.refresh();
+    }
+
+    private void mostrarError(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.ERROR, mensaje);
+        alerta.setHeaderText(null);
+        alerta.showAndWait();
     }
 }

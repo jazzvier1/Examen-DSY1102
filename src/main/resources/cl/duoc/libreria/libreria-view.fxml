@@ -83,7 +83,7 @@
                                         <TextField fx:id="txtEdNombre" promptText="Nombre" />
                                         <TextField fx:id="txtEdPais" promptText="Pais" />
                                         <TextField fx:id="txtEdTelefono" promptText="Telefono de contacto" />
-                                        <Button fx:id="btnCrearEditorial" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="btn-primary" text="Crear editorial" />
+                                        <Button fx:id="btnCrearEditorial" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#onCrearEditorial" styleClass="btn-primary" text="Crear editorial" />
                                     </children>
                                 </VBox>
 
@@ -97,7 +97,6 @@
                                                 <TableColumn fx:id="colEdNombre" text="Nombre" />
                                                 <TableColumn fx:id="colEdPais" text="Pais" />
                                                 <TableColumn fx:id="colEdTelefono" text="Telefono" />
-                                                <TableColumn fx:id="colEdCantidad" text="Libros" />
                                             </columns>
                                             <columnResizePolicy>
                                                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
