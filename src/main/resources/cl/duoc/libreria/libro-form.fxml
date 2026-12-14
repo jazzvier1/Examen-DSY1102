@@ -21,13 +21,13 @@
         <HBox alignment="CENTER_LEFT" spacing="6.0">
             <children>
                 <TextField fx:id="txtEdad" prefWidth="100.0" promptText="Edad" />
-                <ComboBox fx:id="cmbFormato" maxWidth="1.7976931348623157E308" promptText="Formato" HBox.hgrow="ALWAYS" />
+                <CheckBox fx:id="chkInteractivo" mnemonicParsing="false" text="Interactivo" />
             </children>
         </HBox>
         <HBox alignment="CENTER_RIGHT" spacing="8.0">
             <children>
-                <Button fx:id="btnCancelar" mnemonicParsing="false" text="Cancelar" />
-                <Button fx:id="btnGuardar" mnemonicParsing="false" styleClass="btn-primary" text="Guardar" />
+                <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#onCancelar" text="Cancelar" />
+                <Button fx:id="btnGuardar" mnemonicParsing="false" onAction="#onGuardar" styleClass="btn-primary" text="Guardar" />
             </children>
         </HBox>
     </children>

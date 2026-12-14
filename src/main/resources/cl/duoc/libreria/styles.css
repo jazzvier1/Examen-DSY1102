@@ -36,3 +36,15 @@
     -fx-text-fill: white;
     -fx-background-radius: 8;
 }
+
+.table-row-cell.recibido {
+    -fx-background-color: #fff3cd;
+}
+
+.table-row-cell.en_venta {
+    -fx-background-color: #d4edda;
+}
+
+.table-row-cell.vendido {
+    -fx-background-color: #f8d7da;
+}
