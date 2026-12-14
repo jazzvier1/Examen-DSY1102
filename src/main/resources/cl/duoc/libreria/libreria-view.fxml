@@ -55,8 +55,8 @@
                                             <children>
                                                 <Button fx:id="btnAgregar" mnemonicParsing="false" styleClass="btn-primary" text="Agregar" />
                                                 <Button fx:id="btnEditar" mnemonicParsing="false" styleClass="btn-primary" text="Editar" />
-                                                <Button fx:id="btnEliminar" mnemonicParsing="false" styleClass="btn-danger" text="Eliminar" />
-                                                <Button fx:id="btnAvanzar" mnemonicParsing="false" styleClass="btn-success" text="Avanzar estado" />
+                                                <Button fx:id="btnEliminar" mnemonicParsing="false" onAction="#onEliminar" styleClass="btn-danger" text="Eliminar" />
+                                                <Button fx:id="btnAvanzar" mnemonicParsing="false" onAction="#onAvanzar" styleClass="btn-success" text="Avanzar estado" />
                                             </children>
                                         </HBox>
                                     </children>

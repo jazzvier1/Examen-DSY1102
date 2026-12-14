@@ -11,6 +11,11 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TableRow;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import java.sql.SQLException;
+import java.util.Optional;
+
 
 public class MainController {
     private LibreriaRepository repo;
@@ -64,5 +69,56 @@ public class MainController {
         datos.setAll(repo.listarLibros());
         filtrados = new FilteredList<>(datos, l -> true);
         tblLibros.setItems(filtrados);
+    }
+
+    @FXML
+    private void onEliminar() {
+        Libro libro = tblLibros.getSelectionModel().getSelectedItem();
+        if (libro == null) {
+            mostrarError("Seleccione un libro de la tabla.");
+            return;
+        }
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
+                "¿Desea eliminar el libro " + libro.getCodigo() + "?", ButtonType.YES, ButtonType.NO);
+        confirmacion.setHeaderText(null);
+        Optional<ButtonType> respuesta = confirmacion.showAndWait();
+        if (respuesta.isPresent() && respuesta.get() == ButtonType.YES) {
+            try {
+                repo.eliminarLibro(libro);
+                refrescar();
+            } catch (IllegalStateException e) {
+                mostrarError(e.getMessage());
+            } catch (SQLException e) {
+                mostrarError("Error de base de datos: " + e.getMessage());
+            }
+        }
+    }
+
+    @FXML
+    private void onAvanzar() {
+        Libro libro = tblLibros.getSelectionModel().getSelectedItem();
+        if (libro == null) {
+            mostrarError("Seleccione un libro de la tabla.");
+            return;
+        }
+        try {
+            repo.avanzarEstado(libro);
+            refrescar();
+        } catch (IllegalStateException e) {
+            mostrarError(e.getMessage());
+        } catch (SQLException e) {
+            mostrarError("Error de base de datos: " + e.getMessage());
+        }
+    }
+
+    private void refrescar() {
+        datos.setAll(repo.listarLibros());
+        tblLibros.refresh();
+    }
+
+    private void mostrarError(String mensaje) {
+        Alert alerta = new Alert(Alert.AlertType.ERROR, mensaje);
+        alerta.setHeaderText(null);
+        alerta.showAndWait();
     }
 }
