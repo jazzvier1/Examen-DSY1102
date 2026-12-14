@@ -10,11 +10,14 @@ import java.util.ArrayList;
 public class LibroDAOImpl implements LibroDAO {
 
     @Override
-    public void agregarLibro(Libro libro) {
-        String sql = "INSERT INTO libro (codigo, titulo, autor, fecha_lanzamiento, precio_base, estado, tipo, paginas, tapa_dura, edad_recomendada, interactivo, id_editorial) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
+    public boolean agregarLibro(Libro libro) throws SQLException {
+        boolean resp = false;
+        Connection cone = new Conexion().getCone();
+        if (cone == null) {
+            throw new SQLException("No se pudo conectar a la base de datos.");
+        }
         try {
-            Connection cone = new Conexion().getCone();
+            String sql = "INSERT INTO libro (codigo, titulo, autor, fecha_lanzamiento, precio_base, estado, tipo, paginas, tapa_dura, edad_recomendada, interactivo, id_editorial) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement ps = cone.prepareStatement(sql);
 
             ps.setString(1, libro.getCodigo());
@@ -36,22 +39,27 @@ public class LibroDAOImpl implements LibroDAO {
                 ps.setBoolean(11, infantil.isInteractivo());
             }
             ps.setInt(12, libro.getEditorial().getId());
-            ps.executeUpdate();
 
+            int filas = ps.executeUpdate();
+            if (filas == 1) {
+                resp = true;
+            }
+        } finally {
             cone.close();
-        } catch (SQLException ex) {
-            throw new RuntimeException("Error al registrar el libro: " + ex.getMessage());
         }
+        return resp;
     }
 
     @Override
-    public void modificarLibro(Libro libro) {
-        String sql = "UPDATE libro SET titulo=?,autor=?, fecha_lanzamiento=?, precio_base=?, estado=?, tipo=?, paginas=?, tapa_dura=?, edad_recomendada=?, interactivo=?, id_editorial=? WHERE codigo =? ";
-
+    public boolean modificarLibro(Libro libro) throws SQLException {
+        boolean resp = false;
+        Connection cone = new Conexion().getCone();
+        if (cone == null) {
+            throw new SQLException("No se pudo conectar a la base de datos.");
+        }
         try {
-            Connection cone = new Conexion().getCone();
+            String sql = "UPDATE libro SET titulo=?, autor=?, fecha_lanzamiento=?, precio_base=?, estado=?, tipo=?, paginas=?, tapa_dura=?, edad_recomendada=?, interactivo=?, id_editorial=? WHERE codigo=?";
             PreparedStatement ps = cone.prepareStatement(sql);
-
 
             ps.setString(1, libro.getTitulo());
             ps.setString(2, libro.getAutor());
@@ -73,115 +81,81 @@ public class LibroDAOImpl implements LibroDAO {
             ps.setInt(11, libro.getEditorial().getId());
             ps.setString(12, libro.getCodigo());
 
-            ps.executeUpdate();
-
+            int filas = ps.executeUpdate();
+            if (filas == 1) {
+                resp = true;
+            }
+        } finally {
             cone.close();
-        } catch (SQLException ex) {
-            throw new RuntimeException("Error al modificar el libro: " + ex.getMessage());
         }
+        return resp;
     }
 
     @Override
-    public void eliminarLibro(String codigo) {
-        String sql = "DELETE FROM libro WHERE codigo =? ";
-
+    public boolean eliminarLibro(String codigo) throws SQLException {
+        boolean resp = false;
+        Connection cone = new Conexion().getCone();
+        if (cone == null) {
+            throw new SQLException("No se pudo conectar a la base de datos.");
+        }
         try {
-            Connection cone = new Conexion().getCone();
+            String sql = "DELETE FROM libro WHERE codigo=?";
             PreparedStatement ps = cone.prepareStatement(sql);
-
             ps.setString(1, codigo);
 
-            ps.executeUpdate();
-
+            int filas = ps.executeUpdate();
+            if (filas == 1) {
+                resp = true;
+            }
+        } finally {
             cone.close();
-        } catch (SQLException ex) {
-            throw new RuntimeException("Error al eliminar el libro: " + ex.getMessage());
         }
-    }
-
-    private Libro crearLibro(ResultSet rs) throws SQLException {
-       Editorial editorial = new Editorial(
-               rs.getInt("id_editorial"),
-               rs.getString("nombre"),
-               rs.getString("pais"),
-               rs.getInt("telefono")
-       );
-
-       String codigo = rs.getString("codigo");
-       String titulo = rs.getString("titulo");
-       String autor = rs.getString("autor");
-       LocalDate fecha = rs.getDate("fecha_lanzamiento").toLocalDate();
-       int precioBase = rs.getInt("precio_base");
-       EstadoLibro estado = EstadoLibro.valueOf(rs.getString("estado"));
-       String tipo =  rs.getString("tipo");
-
-       if (tipo.equals("Novela")) {
-           return new Novela(
-                   codigo,
-                   titulo,
-                   autor,
-                   rs.getInt("paginas"),
-                   rs.getBoolean("tapa_dura"),
-                   fecha,
-                   precioBase,
-                   estado,
-                   editorial
-           );
-       } else {
-           return new Infantil(
-                   codigo,
-                   titulo,
-                   autor,
-                   rs.getInt("edad_recomendada"),
-                   rs.getBoolean("interactivo"),
-                   fecha,
-                   precioBase,
-                   estado,
-                   editorial
-           );
-       }
+        return resp;
     }
 
     @Override
-    public ArrayList<Libro> obtenerLibros() {
-        String sql = "SELECT * FROM libro libro JOIN editorial editorial ON libro.id_editorial = editorial.id";
-        ArrayList<Libro> lista = new ArrayList<>();
-
+    public ArrayList<Libro> obtenerLibros() throws SQLException {
+        ArrayList<Libro> libros = new ArrayList<>();
+        Connection cone = new Conexion().getCone();
+        if (cone == null) {
+            throw new SQLException("No se pudo conectar a la base de datos.");
+        }
         try {
-            Connection cone = new Conexion().getCone();
+            String sql = "SELECT * FROM libro JOIN editorial ON libro.id_editorial = editorial.id";
             PreparedStatement ps = cone.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                lista.add(crearLibro(rs));
+                Editorial editorial = new Editorial(
+                        rs.getInt("id_editorial"),
+                        rs.getString("nombre"),
+                        rs.getString("pais"),
+                        rs.getInt("telefono")
+                );
+
+                String codigo = rs.getString("codigo");
+                String titulo = rs.getString("titulo");
+                String autor = rs.getString("autor");
+                LocalDate fecha = rs.getDate("fecha_lanzamiento").toLocalDate();
+                int precioBase = rs.getInt("precio_base");
+                EstadoLibro estado = EstadoLibro.valueOf(rs.getString("estado"));
+                String tipo = rs.getString("tipo");
+
+                Libro libro;
+                if (tipo.equals("Novela")) {
+                    libro = new Novela(codigo, titulo, autor,
+                            rs.getInt("paginas"), rs.getBoolean("tapa_dura"),
+                            fecha, precioBase, estado, editorial);
+                } else {
+                    libro = new Infantil(codigo, titulo, autor,
+                            rs.getInt("edad_recomendada"), rs.getBoolean("interactivo"),
+                            fecha, precioBase, estado, editorial);
+                }
+                libros.add(libro);
             }
-
+        } finally {
             cone.close();
-        }catch (SQLException ex){
-            throw new RuntimeException("Error al obtener los libros "+ ex.getMessage());
         }
-        return lista;
-    }
-
-    @Override
-    public Libro obtenerLibro(String codigo) {
-        String sql = "SELECT * FROM libro libro JOIN editorial editorial ON libro.id_editorial = editorial.id WHERE libro.codigo=?";
-        Libro libro = null;
-
-        try {
-            Connection cone = new Conexion().getCone();
-            PreparedStatement ps = cone.prepareStatement(sql);
-            ps.setString(1, codigo);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                libro = crearLibro(rs);
-            }
-
-            cone.close();
-        }catch (SQLException ex){
-            throw new RuntimeException("Error al buscar el libro: "+ ex.getMessage());
-        }
-        return libro;
+        return libros;
     }
 }

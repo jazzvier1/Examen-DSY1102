@@ -2,13 +2,12 @@ package cl.duoc.libreria.dao;
 
 import cl.duoc.libreria.model.Libro;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 public interface LibroDAO {
-    void agregarLibro(Libro libro);
-    void modificarLibro(Libro libro);
-    void eliminarLibro(String codigo);
-    ArrayList<Libro> obtenerLibros();
-    Libro obtenerLibro(String codigo);
-
+    boolean agregarLibro(Libro libro) throws SQLException;
+    boolean modificarLibro(Libro libro) throws SQLException;
+    boolean eliminarLibro(String codigo) throws SQLException;
+    ArrayList<Libro> obtenerLibros() throws SQLException;
 }

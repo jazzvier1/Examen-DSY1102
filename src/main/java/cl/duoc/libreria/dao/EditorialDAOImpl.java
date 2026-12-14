@@ -1,62 +1,65 @@
 package cl.duoc.libreria.dao;
+
 import cl.duoc.libreria.model.Editorial;
 import cl.duoc.libreria.utils.Conexion;
 
-import java.util.ArrayList;
 import java.sql.*;
+import java.util.ArrayList;
 
 public class EditorialDAOImpl implements EditorialDAO {
 
     @Override
-    public int insertar(Editorial editorial) {
-        String sql = "INSERT INTO editorial (nombre, pais, telefono) VALUES (?, ?, ?)";
-
+    public int insertar(Editorial editorial) throws SQLException {
+        int idGenerado = 0;
+        Connection cone = new Conexion().getCone();
+        if (cone == null) {
+            throw new SQLException("No se pudo conectar a la base de datos.");
+        }
         try {
-            Connection cone = new Conexion().getCone();
+            String sql = "INSERT INTO editorial (nombre, pais, telefono) VALUES (?, ?, ?)";
             PreparedStatement ps = cone.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
 
             ps.setString(1, editorial.getNombre());
             ps.setString(2, editorial.getPais());
             ps.setInt(3, editorial.getTelefono());
-            ps.executeUpdate();
 
-            ResultSet rs = ps.getGeneratedKeys();
-            int idGenerado = 0;
-            if (rs.next()) {
-                idGenerado = rs.getInt(1);
+            int filas = ps.executeUpdate();
+            if (filas == 1) {
+                ResultSet rs = ps.getGeneratedKeys();
+                if (rs.next()) {
+                    idGenerado = rs.getInt(1);
+                }
             }
-
+        } finally {
             cone.close();
-            return idGenerado;
-        } catch (SQLException e) {
-            throw new RuntimeException("Error al registrar la editorial: " + e.getMessage());
         }
+        return idGenerado;
     }
 
     @Override
-    public ArrayList<Editorial> listarTodos() {
-        String sql = "SELECT * FROM editorial";
-        ArrayList<Editorial> lista = new ArrayList<>();
-
+    public ArrayList<Editorial> listarTodos() throws SQLException {
+        ArrayList<Editorial> editoriales = new ArrayList<>();
+        Connection cone = new Conexion().getCone();
+        if (cone == null) {
+            throw new SQLException("No se pudo conectar a la base de datos.");
+        }
         try {
-            Connection cone = new Conexion().getCone();
+            String sql = "SELECT * FROM editorial";
             PreparedStatement ps = cone.prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                Editorial editorial = new Editorial (
+                Editorial editorial = new Editorial(
                         rs.getInt("id"),
                         rs.getString("nombre"),
                         rs.getString("pais"),
                         rs.getInt("telefono")
                 );
-                lista.add(editorial);
-        }
+                editoriales.add(editorial);
+            }
+        } finally {
             cone.close();
-
-        }catch (SQLException ex) {
-            throw new RuntimeException("Error al mostrar editoriales: " + ex.getMessage());
         }
-        return lista;
+        return editoriales;
     }
 }
