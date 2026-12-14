@@ -26,8 +26,8 @@
         </HBox>
         <HBox alignment="CENTER_RIGHT" spacing="8.0">
             <children>
-                <Button fx:id="btnCancelar" mnemonicParsing="false" text="Cancelar" />
-                <Button fx:id="btnGuardar" mnemonicParsing="false" styleClass="btn-primary" text="Guardar" />
+                <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#onCancelar" text="Cancelar" />
+                <Button fx:id="btnGuardar" mnemonicParsing="false" onAction="#onGuardar" styleClass="btn-primary" text="Guardar" />
             </children>
         </HBox>
     </children>

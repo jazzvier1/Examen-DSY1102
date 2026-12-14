@@ -15,7 +15,11 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import java.sql.SQLException;
 import java.util.Optional;
-
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import java.io.IOException;
 
 public class MainController {
     private LibreriaRepository repo;
@@ -120,5 +124,42 @@ public class MainController {
         Alert alerta = new Alert(Alert.AlertType.ERROR, mensaje);
         alerta.setHeaderText(null);
         alerta.showAndWait();
+    }
+    @FXML
+    private void onAgregar() {
+        abrirFormulario(null);
+    }
+
+    @FXML
+    private void onEditar() {
+        Libro libro = tblLibros.getSelectionModel().getSelectedItem();
+        if (libro == null) {
+            mostrarError("Seleccione un libro de la tabla.");
+            return;
+        }
+        if (!libro.esModificable()) {
+            mostrarError("No se puede editar un libro vendido.");
+            return;
+        }
+        abrirFormulario(libro);
+    }
+
+    private void abrirFormulario(Libro libro) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/libreria/libro-form.fxml"));
+            Scene scene = new Scene(loader.load());
+            LibroFormController form = loader.getController();
+            form.initData(repo, libro);
+
+            Stage stage = new Stage();
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.initOwner(tblLibros.getScene().getWindow());
+            stage.setTitle(libro == null ? "Agregar libro" : "Editar libro");
+            stage.setScene(scene);
+            stage.showAndWait();
+            refrescar();
+        } catch (IOException e) {
+            mostrarError("No se pudo abrir el formulario: " + e.getMessage());
+        }
     }
 }
