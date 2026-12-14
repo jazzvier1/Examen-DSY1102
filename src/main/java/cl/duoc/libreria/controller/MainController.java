@@ -10,6 +10,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TableRow;
 
 public class MainController {
     private LibreriaRepository repo;
@@ -35,6 +36,27 @@ public class MainController {
         colPrecio.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().calcularPrecioVenta())));
         colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado().toString()));
         colEditorial.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEditorial().getNombre()));
+
+        txtBuscar.textProperty().addListener((obs, viejo, nuevo) -> {
+            if (filtrados == null) {
+                return;
+            }
+            String texto = nuevo == null ? "" : nuevo.trim().toLowerCase();
+            filtrados.setPredicate(l -> texto.isEmpty()
+                    || l.getCodigo().toLowerCase().contains(texto)
+                    || l.getEditorial().getNombre().toLowerCase().contains(texto));
+        });
+
+        tblLibros.setRowFactory(tv -> new TableRow<Libro>() {
+            @Override
+            protected void updateItem(Libro libro, boolean empty) {
+                super.updateItem(libro, empty);
+                getStyleClass().removeAll("recibido", "en_venta", "vendido");
+                if (!empty && libro != null) {
+                    getStyleClass().add(libro.getEstado().name().toLowerCase());
+                }
+            }
+        });
     }
 
     public void setRepository(LibreriaRepository repo) {
