@@ -4,13 +4,13 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 
 public class Conexion {
+    private static final String url = "jdbc:mysql://localhost:3306/libreria";
+    private static final String user ="root";
+    private static final String pass = "";
     private Connection cone;
 
     public Conexion() {
         try {
-            String url = "jdbc:mysql://localhost:3306/libreria";
-            String user ="root";
-            String pass = "";
             cone = DriverManager.getConnection(url,user,pass);
         }catch (Exception ex){
             System.err.println( ex.getMessage() );

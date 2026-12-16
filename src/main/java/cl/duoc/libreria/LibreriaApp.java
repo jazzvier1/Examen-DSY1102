@@ -5,6 +5,7 @@ import cl.duoc.libreria.dao.EditorialDAOImpl;
 import cl.duoc.libreria.dao.LibroDAOImpl;
 import cl.duoc.libreria.repository.LibreriaRepository;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -24,6 +25,8 @@ public class LibreriaApp extends Application {
             controller.setRepository(repo);
         } catch (SQLException e) {
             new Alert(Alert.AlertType.ERROR, "No se pudo conectar a la base de datos: " + e.getMessage()).showAndWait();
+            Platform.exit();
+            return;
         }
         stage.setTitle("Gestion de Libreria");
         stage.setScene(scene);

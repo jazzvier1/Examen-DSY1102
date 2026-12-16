@@ -34,7 +34,6 @@ public class LibroFormController {
     @FXML private TextField txtEdad;
     @FXML private CheckBox chkInteractivo;
     @FXML private Button btnCancelar;
-    @FXML private Button btnGuardar;
 
     @FXML
     public void initialize() {
@@ -92,8 +91,6 @@ public class LibroFormController {
                 repo.editarLibro(libroEditar);
             }
             cerrar();
-        } catch (NumberFormatException e) {
-            mostrarError("Precio, páginas y edad deben ser números enteros.");
         } catch (IllegalArgumentException e) {
             mostrarError(e.getMessage());
         } catch (IllegalStateException e) {
@@ -117,14 +114,31 @@ public class LibroFormController {
         String titulo = txtTitulo.getText();
         String autor = txtAutor.getText();
         LocalDate fecha = dpFecha.getValue();
-        int precio = Integer.parseInt(txtPrecio.getText().trim());
         Editorial editorial = cmbEditorial.getValue();
 
+        int precio;
+        try {
+            precio = Integer.parseInt(txtPrecio.getText().trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("El precio debe ser un número entero, sin puntos.");
+        }
+
         if (tipo.equals("Novela")) {
-            int paginas = Integer.parseInt(txtPaginas.getText().trim());
+            int paginas;
+            try {
+                paginas = Integer.parseInt(txtPaginas.getText().trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Las páginas deben ser un número entero.");
+            }
             return new Novela(codigo, titulo, autor, paginas, chkTapaDura.isSelected(), fecha, precio, editorial);
         }
-        int edad = Integer.parseInt(txtEdad.getText().trim());
+
+        int edad;
+        try {
+            edad = Integer.parseInt(txtEdad.getText().trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("La edad debe ser un número entero.");
+        }
         return new Infantil(codigo, titulo, autor, edad, chkInteractivo.isSelected(), fecha, precio, editorial);
     }
 
@@ -134,10 +148,12 @@ public class LibroFormController {
         destino.setFechaLanzamiento(origen.getFechaLanzamiento());
         destino.setPrecioBase(origen.getPrecioBase());
         destino.setEditorial(origen.getEditorial());
-        if (destino instanceof Novela dn && origen instanceof Novela on) {
+        if (destino instanceof Novela dn) {
+            Novela on = (Novela) origen;
             dn.setPaginas(on.getPaginas());
             dn.setTapaDura(on.isTapaDura());
-        } else if (destino instanceof Infantil di && origen instanceof Infantil oi) {
+        } else if (destino instanceof Infantil di) {
+            Infantil oi = (Infantil) origen;
             di.setEdadRecomendada(oi.getEdadRecomendada());
             di.setInteractivo(oi.isInteractivo());
         }

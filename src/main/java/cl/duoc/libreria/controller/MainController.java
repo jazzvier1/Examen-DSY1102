@@ -1,9 +1,9 @@
 package cl.duoc.libreria.controller;
 
 import cl.duoc.libreria.model.Editorial;
+import cl.duoc.libreria.model.EstadoLibro;
 import cl.duoc.libreria.model.Libro;
 import cl.duoc.libreria.repository.LibreriaRepository;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -16,12 +16,12 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.util.Optional;
 
 public class MainController {
     private LibreriaRepository repo;
@@ -34,40 +34,36 @@ public class MainController {
     @FXML private TableColumn<Libro, String> colTitulo;
     @FXML private TableColumn<Libro, String> colAutor;
     @FXML private TableColumn<Libro, String> colTipo;
-    @FXML private TableColumn<Libro, String> colPrecio;
-    @FXML private TableColumn<Libro, String> colEstado;
-    @FXML private TableColumn<Libro, String> colEditorial;
+    @FXML private TableColumn<Libro, Integer> colPrecio;
+    @FXML private TableColumn<Libro, EstadoLibro> colEstado;
+    @FXML private TableColumn<Libro, Editorial> colEditorial;
     @FXML private TextField txtBuscar;
 
     @FXML private TableView<Editorial> tblEditoriales;
     @FXML private TableColumn<Editorial, String> colEdNombre;
     @FXML private TableColumn<Editorial, String> colEdPais;
-    @FXML private TableColumn<Editorial, String> colEdTelefono;
+    @FXML private TableColumn<Editorial, Integer> colEdTelefono;
     @FXML private TextField txtEdNombre;
     @FXML private TextField txtEdPais;
     @FXML private TextField txtEdTelefono;
 
     @FXML
     public void initialize() {
-        colCodigo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCodigo()));
-        colTitulo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTitulo()));
-        colAutor.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getAutor()));
-        colTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipo()));
-        colPrecio.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().calcularPrecioVenta())));
-        colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado().toString()));
-        colEditorial.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEditorial().getNombre()));
+        colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigo"));
+        colTitulo.setCellValueFactory(new PropertyValueFactory<>("titulo"));
+        colAutor.setCellValueFactory(new PropertyValueFactory<>("autor"));
+        colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
+        colPrecio.setCellValueFactory(new PropertyValueFactory<>("precioVenta"));
+        colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+        colEditorial.setCellValueFactory(new PropertyValueFactory<>("editorial"));
 
-        colEdNombre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombre()));
-        colEdPais.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPais()));
-        colEdTelefono.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getTelefono())));
+        colEdNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colEdPais.setCellValueFactory(new PropertyValueFactory<>("pais"));
+        colEdTelefono.setCellValueFactory(new PropertyValueFactory<>("telefono"));
 
         txtBuscar.textProperty().addListener((obs, viejo, nuevo) -> {
-            if (filtrados == null) {
-                return;
-            }
-            String texto = nuevo == null ? "" : nuevo.trim().toLowerCase();
-            filtrados.setPredicate(l -> texto.isEmpty()
-                    || l.getCodigo().toLowerCase().contains(texto)
+            String texto = nuevo.trim().toLowerCase();
+            filtrados.setPredicate(l -> l.getCodigo().toLowerCase().contains(texto)
                     || l.getEditorial().getNombre().toLowerCase().contains(texto));
         });
 
@@ -86,7 +82,7 @@ public class MainController {
     public void setRepository(LibreriaRepository repo) {
         this.repo = repo;
         datos.setAll(repo.listarLibros());
-        filtrados = new FilteredList<>(datos, l -> true);
+        filtrados = new FilteredList<>(datos);
         tblLibros.setItems(filtrados);
         datosEd.setAll(repo.listarEditoriales());
         tblEditoriales.setItems(datosEd);
@@ -121,8 +117,8 @@ public class MainController {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION,
                 "¿Desea eliminar el libro " + libro.getCodigo() + "?", ButtonType.YES, ButtonType.NO);
         confirmacion.setHeaderText(null);
-        Optional<ButtonType> respuesta = confirmacion.showAndWait();
-        if (respuesta.isPresent() && respuesta.get() == ButtonType.YES) {
+        confirmacion.showAndWait();
+        if (confirmacion.getResult() == ButtonType.YES) {
             try {
                 repo.eliminarLibro(libro);
                 refrescar();
@@ -178,8 +174,7 @@ public class MainController {
 
             Stage stage = new Stage();
             stage.initModality(Modality.APPLICATION_MODAL);
-            stage.initOwner(tblLibros.getScene().getWindow());
-            stage.setTitle(libro == null ? "Agregar libro" : "Editar libro");
+            stage.setTitle("Formulario de libro");
             stage.setScene(scene);
             stage.showAndWait();
             refrescar();

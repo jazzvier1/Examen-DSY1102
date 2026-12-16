@@ -83,6 +83,10 @@ public abstract class Libro implements Regalable {
         return estado;
     }
 
+    public int getPrecioVenta() {
+        return calcularPrecioVenta();
+    }
+
     public Editorial getEditorial() {
         return editorial;
     }

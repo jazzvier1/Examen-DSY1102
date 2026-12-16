@@ -48,3 +48,9 @@
 .table-row-cell.vendido {
     -fx-background-color: #f8d7da;
 }
+
+.table-row-cell.recibido:selected,
+.table-row-cell.en_venta:selected,
+.table-row-cell.vendido:selected {
+    -fx-background-color: #2980b9;
+}
