@@ -3,4 +3,4 @@ Integrantes:
  - Javier Sepúlveda
  - Yeremi Molina
 #
-    **Ejecutar Script SQL en utils/ antesg de correr**
+    **Ejecutar Script SQL en utils/ antes de correr**
